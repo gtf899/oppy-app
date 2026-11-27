@@ -1,0 +1,93 @@
+name: Vérifier et préparer OPPY
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable-install:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Vérifier le workflow distribué
+        shell: bash
+        run: |
+          if [ -f atelier/package.json ]; then cmp .github/workflows/verify.yml atelier/.github/workflows/verify.yml; fi
+      - name: Repérer le dossier du produit
+        id: product
+        shell: bash
+        run: |
+          if [ -f atelier/package.json ]; then echo 'root=atelier' >> "$GITHUB_OUTPUT"; else echo 'root=.' >> "$GITHUB_OUTPUT"; fi
+      - name: Vérifier la syntaxe
+        working-directory: ${{ steps.product.outputs.root }}
+        run: npm run check
+      - name: Vérifier le paquet et son installation propre
+        working-directory: ${{ steps.product.outputs.root }}
+        run: |
+          node --test tests/release.test.mjs
+          npm run verify:dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oppy-install-${{ matrix.os }}-node-${{ matrix.node }}
+          path: ${{ steps.product.outputs.root }}/dist/verification.json
+          if-no-files-found: error
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Repérer le dossier du produit
+        id: product
+        shell: pwsh
+        run: |
+          if (Test-Path atelier/package.json) { 'root=atelier' >> $env:GITHUB_OUTPUT } else { 'root=.' >> $env:GITHUB_OUTPUT }
+      - name: Vérifier la syntaxe
+        working-directory: ${{ steps.product.outputs.root }}
+        run: npm run check
+      - name: Tests automatisés
+        working-directory: ${{ steps.product.outputs.root }}
+        # Chaque test en échec devient une annotation (nom, fichier, message), lisible sans se connecter.
+        run: node --test --test-timeout=60000 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/ci-reporter.mjs --test-reporter-destination=stdout tests/*.test.mjs
+      - name: Parcours navigateur
+        working-directory: ${{ steps.product.outputs.root }}
+        # Un parcours en échec publie ses dernières lignes en annotation, lisible sans se connecter.
+        shell: pwsh
+        run: |
+          foreach ($step in @('npm run test:ui', 'node tests/e2e-ui/settings-v1.mjs')) {
+            Invoke-Expression "$step 2>&1" | Tee-Object -FilePath parcours.log
+            if ($LASTEXITCODE) { $tail = (Get-Content parcours.log -Tail 15) -join '%0A'; Write-Output "::error title=Parcours navigateur ($step)::$tail"; exit 1 }
+          }
+      - name: Vérifier la distribution installée
+        working-directory: ${{ steps.product.outputs.root }}
+        run: npm run verify:dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oppy-windows-node-${{ matrix.node }}
+          path: |
+            ${{ steps.product.outputs.root }}/dist/*.zip
+            ${{ steps.product.outputs.root }}/dist/*.sha256
+            ${{ steps.product.outputs.root }}/dist/verification.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: diagnostic-node-${{ matrix.node }}
+          path: ${{ steps.product.outputs.root }}/output/journeys/
+          if-no-files-found: ignore

@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="OPPY : discuter et travailler avec un modèle local, sur tes propres projets.">
+  <title>OPPY</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-256.png">
+  <meta name="theme-color" content="#0d0f0e">
+  <script src="/theme-boot.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/settings.css">
+  <link rel="stylesheet" href="/board.css">
+  <link rel="stylesheet" href="/life.css">
+  <link rel="stylesheet" href="/images.css">
+  <link rel="stylesheet" href="/call.css">
+  <link rel="stylesheet" href="/setup.css">
+  <script src="/app.js" type="module"></script>
+  <script src="/palette.js" defer></script>
+  <script src="/terminal.js" type="module"></script>
+</head>
+<body>
+  <a href="#prompt" class="skip">Aller au message</a>
+
+  <!-- Barre du haut façon tmux : la marque, les deux espaces numérotés, les commandes et leurs touches (terminal.js). -->
+  <header class="tmux" id="tmux">
+    <a class="tmux-logo" href="/" aria-label="OPPY, accueil"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 26V56"/><circle cx="34" cy="26" r="16"/><circle class="dot" cx="34" cy="26" r="5"/></svg>OPPY</a>
+    <div class="seg" id="mode-seg" role="group" aria-label="Mode">
+      <span class="seg-pill" aria-hidden="true"></span>
+      <button id="mode-chat" type="button" aria-pressed="true" data-i18n="Discuter">Discuter</button>
+      <button id="mode-work" type="button" aria-pressed="false" data-i18n="Travailler">Travailler</button>
+    </div>
+    <button class="tmux-act new" type="button" data-term="new" title="Nouvelle conversation (N)">+ <span data-i18n="nouveau">nouveau</span> <kbd>n</kbd></button>
+    <button class="tmux-act" type="button" data-term="palette" title="Palette de commandes (Ctrl+K)">: <span data-i18n="commandes">commandes</span> <kbd>ctrl+k</kbd></button>
+    <button class="tmux-act wide" type="button" data-term="help" title="Aide et premiers pas (?)"><span data-i18n="aide">aide</span> <kbd>?</kbd></button>
+    <button class="tmux-act wide" type="button" data-term="settings" title="Réglages (Ctrl+,)"><span data-i18n="réglages">réglages</span> <kbd>ctrl+,</kbd></button>
+    <!-- Le coin en haut à droite reste vide : les surcouches (NVIDIA, Windows) s'y posent souvent. L'heure est dans la barre d'état. -->
+    <span class="tmux-sp"></span>
+  </header>
+
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Navigation">
+      <div class="sidebar-head">
+        <a class="brand" href="/" aria-label="OPPY, accueil"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 26V56"/><circle cx="34" cy="26" r="16"/><circle class="dot" cx="34" cy="26" r="5"/></svg><span class="brand-name">OPPY</span></a>
+        <button id="sidebar-close" class="icon-btn mobile-only" type="button" aria-label="Fermer la navigation">
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+      </div>
+
+      <button id="new-chat" class="side-row new-chat" type="button" title="Nouvelle conversation (N)">
+        <svg viewBox="0 0 24 24"><path d="M16.9 4.6l2.5 2.5M4 20l1-4.1L16.2 4.7a1.8 1.8 0 012.5 0l.6.6a1.8 1.8 0 010 2.5L8.1 19 4 20z"/></svg>
+        <span id="new-chat-label" data-i18n="Nouvelle conversation">Nouvelle conversation</span>
+      </button>
+
+      <nav class="side-nav" aria-label="Espaces">
+        <button class="side-row" data-term="help" type="button" aria-label="Aide et premiers pas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 16.5h.01"/></svg>
+          <span>Aide et premiers pas</span>
+        </button>
+        <button class="side-row" data-view="images" type="button" hidden>
+          <svg viewBox="0 0 24 24"><path d="M4.5 5h15a1.5 1.5 0 011.5 1.5v11a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 17.5v-11A1.5 1.5 0 014.5 5zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01"/></svg>
+          <span data-i18n="Images">Images</span>
+        </button>
+        <button class="side-row" data-view="life" type="button" hidden>
+          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>
+          <span id="life-label">Sa vie</span>
+        </button>
+      </nav>
+
+      <label class="side-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4"/></svg>
+        <span class="sr-only" data-i18n="Chercher dans les conversations">Chercher dans les conversations</span>
+        <input id="session-search" type="search" placeholder="Chercher" data-i18n-placeholder="Chercher" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="side-label">
+        <span id="session-label" data-i18n="Récent">Récent</span><span id="session-count"></span>
+        <button id="side-add" class="icon-btn sm" type="button" aria-label="Ajouter un dossier de projet" title="Ajouter un dossier de projet" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <div id="session-list" class="session-list" aria-label="Conversations récentes"></div>
+
+      <div class="sidebar-foot model-foot">
+        <span id="connection-dot" class="status-dot" aria-hidden="true"></span>
+        <span class="stack">
+          <strong id="model-status">Connexion…</strong>
+          <small id="connection-summary">Vérification…</small>
+        </span>
+        <button id="connections-button" class="icon-btn" data-view="connections" type="button" aria-label="Réglages" data-i18n-aria-label="Réglages" title="Réglages" data-i18n-title="Réglages">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M7.5 10h6M7.5 14h4M16.5 12.5h.01"/></svg>
+        </button>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <main class="main" id="main">
+      <header class="topbar">
+        <div class="topbar-start">
+          <button id="menu-toggle" class="icon-btn mobile-only" type="button" aria-label="Afficher la navigation" aria-expanded="false" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+          </button>
+          <button id="ghost-chat" class="icon-btn ghost-btn" type="button" aria-pressed="false" title="Discussion éphémère : historique non conservé" aria-label="Discussion éphémère : historique non conservé">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10a7 7 0 0114 0v10l-2.3-1.8L14.3 20 12 18.2 9.7 20l-2.4-1.8z"/><path d="M9.5 10.5h.01M14.5 10.5h.01"/></svg>
+          </button>
+        </div>
+
+        <div id="conversation-heading" class="conversation-heading" hidden><span id="conversation-title"></span></div>
+
+        <div class="topbar-actions">
+          <button id="rename-session" class="icon-btn" type="button" aria-label="Renommer la conversation" title="Renommer" data-i18n-title="Renommer" disabled>
+            <svg viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 00-3-3L5 17v3zM13.5 8.5l3 3"/></svg>
+          </button>
+          <button id="export-session" class="icon-btn" type="button" aria-label="Exporter la conversation" title="Exporter" data-i18n-title="Exporter" disabled>
+            <svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 8.5L12 4l4.5 4.5M5 14.5v3.2A2.3 2.3 0 007.3 20h9.4a2.3 2.3 0 002.3-2.3v-3.2"/></svg>
+          </button>
+          <button id="delete-session" class="icon-btn" type="button" aria-label="Supprimer la conversation" title="Supprimer" data-i18n-title="Supprimer" disabled>
+            <svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5.5A1.5 1.5 0 0111.5 4h1A1.5 1.5 0 0114 5.5V7M6.5 7l.8 11.2A2 2 0 009.3 20h5.4a2 2 0 002-1.8L17.5 7"/></svg>
+          </button>
+          <button id="inspector-toggle" class="icon-btn" type="button" aria-label="Afficher l’activité" title="Activité" data-i18n-title="Activité" aria-expanded="true" aria-controls="inspector">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M14.5 4.5v15"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section id="chat-view" class="view chat-view" aria-label="Conversation">
+        <div id="transcript" class="transcript" role="log" aria-live="polite" aria-label="Conversation">
+          <div class="thread" id="thread">
+            <div class="welcome" id="welcome">
+              <svg class="brand-mark welcome-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 26V56"/><circle cx="34" cy="26" r="16"/><circle class="dot" cx="34" cy="26" r="5"/></svg>
+              <h1 id="welcome-title" data-i18n="Nouvelle conversation">Nouvelle conversation</h1>
+              <section class="code-home" id="code-home" aria-label="Activité de travail" hidden></section>
+              <div class="welcome-paths" role="group" aria-label="Choisir un espace">
+                <button class="welcome-path" id="welcome-chat" type="button" aria-pressed="true">
+                  <span class="welcome-path-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 3z"/></svg></span>
+                  <span><strong>Discuter</strong></span>
+                  <svg class="welcome-path-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+                <button class="welcome-path" id="welcome-work" type="button" aria-pressed="false">
+                  <span class="welcome-path-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 7.2A1.7 1.7 0 015.2 5.5h4l2 2h7.6a1.7 1.7 0 011.7 1.7v8.6a1.7 1.7 0 01-1.7 1.7H5.2a1.7 1.7 0 01-1.7-1.7z"/></svg></span>
+                  <span><strong>Travailler</strong></span>
+                  <svg class="welcome-path-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+              </div>
+              <div class="welcome-actions" id="welcome-actions" hidden>
+                <button id="welcome-folder" class="btn-secondary" type="button">Changer de dossier</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer-dock">
+          <button id="jump-end" class="jump-end" type="button" hidden aria-label="Revenir en bas du fil">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Revenir en bas
+          </button>
+          <details id="mobile-activity" class="activity-disclosure">
+            <summary><span class="status-dot" id="mobile-run-dot" aria-hidden="true"></span>Activité <span id="mobile-event-count" class="count">0</span></summary>
+            <ol id="mobile-plan-list" class="plan-list" hidden></ol>
+            <ol id="mobile-event-list" class="timeline"></ol>
+            <details id="mobile-run-details" class="run-details" hidden><summary>Détails techniques</summary><ol class="timeline"></ol></details>
+          </details>
+          <div id="resume-bar" class="resume-bar" hidden>
+            <span id="resume-text">Le travail s’est arrêté en cours de route.</span>
+            <button id="resume-btn" class="btn-secondary sm" type="button">Reprendre</button>
+          </div>
+          <p id="ghost-bar" class="ghost-bar" role="status" hidden>Discussion éphémère : la quitter arrête sa réponse et efface son historique. Les actions sur les fichiers et services restent effectives.</p>
+          <ul id="queue" class="queue" aria-label="Messages en attente" hidden></ul>
+          <div id="chat-notice" class="notice" role="alert" hidden></div>
+          <div id="ctx-pop" class="ctx-pop" role="dialog" aria-label="Contexte" hidden></div>
+          <div id="board" class="board" aria-live="polite" hidden></div>
+          <form id="composer" class="composer">
+            <div id="attach-tray" class="attach-tray" hidden></div>
+            <input id="file-input" type="file" multiple hidden>
+            <input id="photo-input" type="file" accept="image/*" capture="environment" hidden>
+            <input id="gallery-input" type="file" accept="image/*" multiple hidden>
+            <label class="sr-only" for="prompt">Ton message</label>
+            <ul id="slash-menu" class="slash-menu" role="listbox" aria-label="Commandes" hidden></ul>
+            <ul id="mention-menu" class="slash-menu" role="listbox" aria-label="Fichiers du projet" hidden></ul>
+            <span class="prompt-break" aria-hidden="true"></span>
+            <span class="prompt-caret" aria-hidden="true">❯</span>
+            <textarea id="prompt" placeholder="Écris ton message… ( / pour les commandes )" data-i18n-placeholder="Écris ton message… ( / pour les commandes )" rows="1" maxlength="24000" aria-autocomplete="list"></textarea>
+            <div class="composer-bar">
+              <div class="composer-tools">
+                <div class="menu-wrap">
+                  <button id="plus-btn" class="chip icon-chip plus-chip" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="plus-menu" title="Joindre, outils et options">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    <span class="sr-only">Joindre, outils et options</span>
+                  </button>
+                  <div id="plus-menu" class="pop-menu" role="menu" aria-label="Joindre, outils et options" hidden>
+                    <button id="attach-btn" class="menu-item" type="button" role="menuitem" title="Ou colle-les, ou glisse-les dans la conversation">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5l-7.8 7.8a5 5 0 01-7.1-7.1l8.2-8.2a3.3 3.3 0 014.7 4.7l-8.2 8.2a1.7 1.7 0 01-2.4-2.4L15 6.9"/></svg>
+                      <span>Joindre des fichiers ou des images</span>
+                    </button>
+                    <button id="photo-btn" class="menu-item touch-only" type="button" role="menuitem" title="Ouvre l’appareil photo du téléphone">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h3l1.6-2.5h5.8L16.5 8h3A1.5 1.5 0 0121 9.5v8a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 17.5v-8A1.5 1.5 0 014.5 8zM12 10.5a3.2 3.2 0 100 6.4 3.2 3.2 0 000-6.4z"/></svg>
+                      <span>Prendre une photo</span>
+                    </button>
+                    <button id="gallery-btn" class="menu-item touch-only" type="button" role="menuitem" title="Choisit des photos dans la galerie">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5h15a1.5 1.5 0 011.5 1.5v11a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 17.5v-11A1.5 1.5 0 014.5 5zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01"/></svg>
+                      <span>Photos de la galerie</span>
+                    </button>
+                    <button id="tools-chip" class="menu-item" type="button" role="menuitem" hidden>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5v4M15 3.5v4M6.5 7.5h11v3a5.5 5.5 0 01-11 0zM12 16v4.5"/></svg>
+                      <span>Outils externes</span><small id="tools-count" class="menu-hint">aucun</small>
+                    </button>
+                    <div class="menu-sep" role="separator"></div>
+                    <label id="life-row" class="menu-item toggle-row" role="menuitemcheckbox" title="Ajoute l’instantané de sa vie (lu sans modification)">
+                      <input type="checkbox" id="include-life" checked>
+                      <span class="switch" aria-hidden="true"></span>
+                      <span>Sa vie</span>
+                    </label>
+                  </div>
+                </div>
+                <button id="folder-chip" class="chip folder-chip" type="button" title="Dossier de travail" hidden>
+                  <svg viewBox="0 0 24 24"><path d="M3.5 7.2A1.7 1.7 0 015.2 5.5h4l2 2h7.6a1.7 1.7 0 011.7 1.7v8.6a1.7 1.7 0 01-1.7 1.7H5.2a1.7 1.7 0 01-1.7-1.7z"/></svg>
+                  <span id="folder-name">Espace d’essai</span>
+                </button>
+                <button id="perm-chip" class="chip perm-chip" type="button" data-perm="ask" hidden aria-label="Mode de permission : demande. Maj+Tab pour changer.">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.8v5.2c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.3z"/></svg>
+                  <span id="perm-label">Demande</span>
+                </button>
+                <button id="model-chip" class="chip model-chip" type="button" hidden title="Modèle utilisé. Il se choisit dans les Réglages.">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></svg>
+                  <span id="model-name">Connexion…</span>
+                </button>
+                
+              </div>
+              <button id="ctx-btn" class="ring-btn" type="button" aria-label="Contexte de la conversation" aria-haspopup="dialog" aria-expanded="false" title="Contexte">
+                <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" id="ctx-ring" cx="18" cy="18" r="14" pathLength="100" stroke-dasharray="0 100"/></svg>
+              </button>
+              <a id="pc-view-btn" class="ring-btn" href="/pc-view.html" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir son PC" title="Ouvrir son PC" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="11" rx="1.8"/><path d="M9 19.5h6M12 15.5v4"/></svg>
+              </a>
+              <button id="mic-btn" class="ring-btn mic" type="button" aria-label="Dicter avec le micro" title="Dicter avec le micro" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v2.5"/></svg>
+              </button>
+              <button id="call-btn" class="ring-btn call" type="button" aria-label="Appeler" title="Appeler" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.5h-2a1.7 1.7 0 00-1.7 1.9 15.5 15.5 0 0015.1 15.1 1.7 1.7 0 001.9-1.7v-2a1.2 1.2 0 00-.9-1.1l-3.3-.9a1.2 1.2 0 00-1.2.4l-1.2 1.4a11.6 11.6 0 01-5.3-5.3l1.4-1.2a1.2 1.2 0 00.4-1.2l-.9-3.3a1.2 1.2 0 00-1.1-.9z"/></svg>
+              </button>
+              <button id="send" class="round-btn" type="submit" aria-label="Envoyer" data-i18n-aria-label="Envoyer" disabled>
+                <svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+              </button>
+              <button id="stop" class="round-btn stop" type="button" aria-label="Arrêter" data-i18n-aria-label="Arrêter" hidden>
+                <svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+              </button>
+            </div>
+          </form>
+          <div class="composer-footer">
+            <p class="composer-foot" id="composer-status"></p>
+            <span id="composer-speed" aria-label="Vitesse de génération" title="Vitesse de génération disponible pendant la réponse">— tokens/s</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="images-view" class="view page-view" aria-labelledby="images-heading" hidden>
+        <div id="images-root" class="page"></div>
+      </section>
+
+      <section id="life-view" class="view page-view" aria-labelledby="life-heading" hidden>
+        <div id="life-root" class="page"><h1 id="life-heading" class="sr-only">Sa vie</h1></div>
+      </section>
+
+      <section id="connections-view" class="view settings-view" aria-labelledby="connections-heading" hidden>
+        <div class="settings">
+          <nav id="settings-nav" class="settings-nav" aria-label="Sections des réglages"></nav>
+          <div class="settings-pane">
+            <header class="settings-head">
+              <div>
+                
+                <h1 id="connections-heading"><span id="settings-title" data-i18n="Réglages">Réglages</span></h1>
+                <p id="settings-sub" class="settings-sub"></p>
+              </div>
+              <button id="refresh-status" class="icon-btn" type="button" aria-label="Actualiser" title="Actualiser">
+                <svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 11-2.2-5.3M19.5 4.5v4h-4"/></svg>
+              </button>
+            </header>
+            <div id="settings-body" class="settings-body" aria-label="Contenu des réglages"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="inspector" id="inspector" aria-label="Activité" data-i18n-aria-label="Activité">
+      <header class="inspector-head">
+        <h2 data-i18n="Activité">Activité</h2>
+        <span id="run-state" class="pill" hidden></span>
+      </header>
+      <div class="inspector-scroll">
+        <section class="inspector-block" id="plan-block" hidden>
+          <div class="block-head"><h3>Plan</h3><span id="plan-count" class="count"></span></div>
+          <ol id="plan-list" class="plan-list"></ol>
+        </section>
+        <section class="inspector-block grow" id="events-block" hidden>
+          <div class="block-head"><h3>Étapes</h3><span id="event-count" class="count">0</span></div>
+          <ol id="event-list" class="timeline"></ol>
+        </section>
+        <details id="run-details" class="inspector-block run-details" hidden><summary>Détails techniques</summary><ol class="timeline"></ol></details>
+        <section class="inspector-block" id="changes-block" hidden>
+          <div class="block-head">
+            <h3>Modifications</h3><span id="changes-count" class="count"></span>
+            <span class="block-actions"><button id="revert-all" class="btn-ghost sm danger" type="button">Tout annuler</button></span>
+          </div>
+          <ul id="changes-list" class="changes-list"></ul>
+        </section>
+        <section class="inspector-block" id="jobs-block" hidden>
+          <div class="block-head"><h3>Processus</h3><span id="jobs-count" class="count"></span></div>
+          <ul id="jobs-list" class="jobs-list"></ul>
+        </section>
+        <section class="inspector-block">
+          <div class="block-head">
+            <h3>Fichiers</h3>
+            <span class="block-actions">
+              <button id="files-up" class="icon-btn sm" type="button" aria-label="Dossier parent" hidden>
+                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+              </button>
+              <button id="refresh-files" class="icon-btn sm" type="button" aria-label="Actualiser les fichiers">
+                <svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 11-2.2-5.3M19.5 4.5v4h-4"/></svg>
+              </button>
+            </span>
+          </div>
+          <div id="file-list" class="file-list"></div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <dialog id="file-dialog" class="dialog" aria-labelledby="file-title">
+    <header class="dialog-head">
+      <div class="stack">
+        <h2 id="file-title">Fichier</h2>
+        <small id="file-meta">Lecture seule</small>
+      </div>
+      <button id="download-file" class="btn-secondary" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>Télécharger
+      </button>
+      <button id="close-file" class="icon-btn" type="button" aria-label="Fermer" data-i18n-aria-label="Fermer">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <pre id="file-content" class="code"></pre>
+  </dialog>
+
+  <dialog id="folder-dialog" class="dialog folder-dialog explorer-dialog" aria-labelledby="folder-title">
+    <header class="dialog-head">
+      <div class="stack">
+        <h2 id="folder-title">Dossier de travail</h2>
+        <small id="folder-hint">Les outils de fichiers travaillent dans ce dossier. Les commandes autorisées ont les droits de ton compte.</small>
+      </div>
+      <button id="close-folder" class="icon-btn" type="button" aria-label="Fermer" data-i18n-aria-label="Fermer">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="explorer">
+      <div class="ex-bar">
+        <button id="browse-back" class="icon-btn" type="button" aria-label="Précédent (Alt+←)" title="Précédent" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </button>
+        <button id="browse-forward" class="icon-btn" type="button" aria-label="Suivant (Alt+→)" title="Suivant" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <button id="browse-up" class="icon-btn" type="button" aria-label="Dossier parent (Retour arrière)" title="Dossier parent" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+        </button>
+        <div id="browse-address" class="ex-address">
+          <nav id="browse-crumbs" class="ex-crumbs" aria-label="Emplacement"></nav>
+          <form id="folder-form" class="ex-path">
+            <label class="sr-only" for="folder-path">Chemin du dossier</label>
+            <input id="folder-path" type="text" placeholder="D:\Projets\mon-site" spellcheck="false" autocomplete="off">
+          </form>
+        </div>
+        <button id="browse-refresh" class="icon-btn" type="button" aria-label="Actualiser (F5)" title="Actualiser">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 11-2.2-5.3M19.5 4.5v4h-4"/></svg>
+        </button>
+      </div>
+      <div class="ex-cmds">
+        <button id="browse-new" class="ex-cmd" type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.2A1.7 1.7 0 015.2 5.5h4l2 2h7.6a1.7 1.7 0 011.7 1.7v8.6a1.7 1.7 0 01-1.7 1.7H5.2a1.7 1.7 0 01-1.7-1.7zM12 10.5v6M9 13.5h6"/></svg>
+          <span>Nouveau dossier</span>
+        </button>
+        <label class="ex-cmd ex-toggle"><input id="browse-files" type="checkbox"><span>Afficher les fichiers</span></label>
+        <span id="browse-count" class="ex-count" aria-live="polite"></span>
+      </div>
+      <div class="ex-main">
+        <nav class="ex-side" aria-label="Accès rapide">
+          <p class="ex-side-title">Accès rapide</p>
+          <div id="browse-roots" class="ex-roots"></div>
+          <p id="browse-drives-title" class="ex-side-title" hidden>Ce PC</p>
+          <div id="browse-drives" class="ex-roots"></div>
+          <p class="ex-side-title">Récents</p>
+          <div id="folder-recent" class="ex-recent"></div>
+        </nav>
+        <div class="ex-pane">
+          <div class="ex-cols" aria-hidden="true"><span>Nom</span><span>Modifié le</span><span>Type</span><span>Taille</span></div>
+          <div id="browse-list" class="ex-list" role="listbox" aria-label="Contenu du dossier" tabindex="0"></div>
+        </div>
+      </div>
+      <p id="folder-error" class="folder-error" role="alert" hidden></p>
+      <p id="browse-reason" class="ex-reason" hidden></p>
+      <div class="ex-foot">
+        <div class="ex-target"><small>Dossier de travail</small><strong id="browse-target">Aucun</strong></div>
+        <button id="pick-folder" class="btn-secondary" type="button" title="Ouvre la fenêtre de choix de Windows sur ce PC">Fenêtre Windows…</button>
+        <button id="use-sandbox" class="btn-secondary" type="button" title="Essayer sans choisir de dossier personnel">Espace d’essai</button>
+        <button id="browse-choose" class="btn-primary" type="button" disabled>Choisir ce dossier</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="tools-dialog" class="dialog small-dialog" aria-labelledby="tools-title">
+    <header class="dialog-head">
+      <div class="stack">
+        <h2 id="tools-title">Outils de cette conversation</h2>
+        <small id="tools-hint">Chaque groupe chargé coûte du contexte à chaque réponse. Le modèle peut aussi en charger un au besoin.</small>
+      </div>
+      <button id="close-tools" class="icon-btn" type="button" aria-label="Fermer" data-i18n-aria-label="Fermer">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="folder-body"><div id="tools-list" class="list"></div></div>
+  </dialog>
+
+  <dialog id="rename-dialog" class="dialog small-dialog" aria-labelledby="rename-title">
+    <form id="rename-form" method="dialog">
+      <header class="dialog-head">
+        <div class="stack"><h2 id="rename-title">Renommer la conversation</h2></div>
+      </header>
+      <div class="folder-body">
+        <label class="search">
+          <span class="sr-only">Nouveau titre</span>
+          <input id="rename-input" type="text" maxlength="120" autocomplete="off" required>
+        </label>
+        <div class="dialog-actions">
+          <button id="rename-cancel" class="btn-ghost" type="button" data-i18n="Annuler">Annuler</button>
+          <button class="btn-primary" type="submit" data-i18n="Renommer">Renommer</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
+    <header class="dialog-head">
+      <div class="stack"><h2 id="help-title">Aide et premiers pas</h2></div>
+      <button id="close-help" class="icon-btn" type="button" aria-label="Fermer" data-i18n-aria-label="Fermer">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div id="help-body" class="folder-body help-body"></div>
+  </dialog>
+
+  <dialog id="rewind-dialog" class="dialog small-dialog" aria-labelledby="rewind-title">
+    <header class="dialog-head">
+      <div class="stack"><h2 id="rewind-title">Revenir à ce message</h2><small id="rewind-text">Les messages suivants sont retirés de la conversation. Tu peux modifier celui-ci et le renvoyer.</small></div>
+    </header>
+    <div class="folder-body">
+      <p id="rewind-files" class="hint" hidden></p>
+      <div class="dialog-actions wrap">
+        <button id="rewind-cancel" class="btn-ghost" type="button" data-i18n="Annuler">Annuler</button>
+        <button id="rewind-chat" class="btn-secondary" type="button">Revenir (conversation)</button>
+        <button id="rewind-all" class="btn-primary" type="button" hidden>Revenir et annuler les fichiers</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Barre d'état : ce qui t'attend, ce qui se passe, les touches utiles, le modèle (terminal.js). -->
+  <footer class="statusbar" id="statusbar"></footer>
+  <div class="boot" id="boot" aria-hidden="true" hidden></div>
+
+  <div id="drop-veil" class="drop-veil" hidden><div>Dépose ici pour joindre</div></div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

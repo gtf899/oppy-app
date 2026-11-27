@@ -1,0 +1,43 @@
+/* La bulle des travaux, au-dessus de la saisie (board.js). Mêmes variables que style.css. */
+.board { display: grid; gap: 6px; margin: 0 0 8px; font-size: 13px; }
+.board[hidden] { display: none; }
+.board-pill { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; padding: 6px 12px; text-align: left;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-full); background: var(--raised); color: var(--text); cursor: pointer; font: inherit; }
+.board-pill:hover { background: var(--hover); }
+.board-pill.wait { border-color: var(--accent); background: var(--accent-soft); }
+.board-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); }
+.board-pill.travaille .board-dot { background: var(--accent); animation: board-pulse 1.4s ease-in-out infinite; }
+.board-pill.wait .board-dot, .board-pill.attend_accord .board-dot, .board-pill.en_pause .board-dot { background: var(--warn); }
+.board-pill.fini .board-dot { background: var(--ok); }
+.board-pill.erreur .board-dot { background: var(--danger); }
+.board-name { flex: none; color: var(--text-strong); font-weight: 600; }
+.board-state { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); }
+.board-pill.travaille .board-state { font-family: var(--mono); font-size: 12px; }
+.board-speed { flex: none; min-width: 0; color: var(--accent); font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+.board-speed:empty { display: none; }
+.board-badge, .board-more { flex: none; padding: 1px 8px; border-radius: var(--radius-full); background: var(--surface); color: var(--text-muted); font-size: 12px; }
+.board-panel, .board-ask { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--panel); }
+.board-ask { border-color: var(--accent); background: var(--accent-soft); }
+.board-goal { color: var(--text-strong); font-weight: 600; overflow-wrap: anywhere; }
+.board-ask-cmd { padding: 6px 8px; border-radius: var(--radius); background: var(--code-bg); color: var(--text); overflow-wrap: anywhere; white-space: pre-wrap; font-size: 12px; }
+.board-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.board-files { margin: 0; padding-left: 18px; color: var(--text-muted); font-family: var(--mono); font-size: 12px; }
+.board-note { color: var(--text-muted); overflow-wrap: anywhere; }
+.board-error { color: var(--danger-text); }
+.board button.board-yes, .board button.board-no { padding: 5px 14px; border-radius: var(--radius-full); font: inherit; cursor: pointer; border: 1px solid var(--border-strong); background: var(--raised); color: var(--text); }
+.board button.board-yes { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.board button:disabled { opacity: 0.55; cursor: default; }
+@keyframes board-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .board-pill.travaille .board-dot { animation: none; } }
+.board-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.board-row .board-pill { flex: 1; width: auto; }
+.board-switch { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 6px; border: 1px solid var(--border); border-radius: var(--radius-full); background: transparent; color: var(--text-muted); font: inherit; font-size: 12px; cursor: pointer; }
+.board-switch:hover { background: var(--hover); }
+.board-track { position: relative; width: 26px; height: 14px; border-radius: var(--radius-full); background: var(--selected); transition: background 0.15s; }
+.board-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--text-muted); transition: transform 0.15s, background 0.15s; }
+.board-switch.on { color: var(--text); border-color: var(--border-strong); }
+.board-switch.on .board-track { background: var(--accent-soft); }
+.board-switch.on .board-track::after { transform: translateX(12px); background: var(--accent); }
+.board button.board-rush { flex: none; padding: 5px 12px; border-radius: var(--radius-full); font: inherit; font-size: 12px; cursor: pointer; border: 1px solid var(--warn); background: transparent; color: var(--warn); white-space: nowrap; }
+.board button.board-rush:hover:not(:disabled) { background: var(--accent-soft); }
+@media (max-width: 560px) { .board-switch-label { display: none; } .board-switch { padding-right: 6px; } }

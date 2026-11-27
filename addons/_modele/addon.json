@@ -1,0 +1,18 @@
+{
+  "label": "Mon add-on",
+  "description": "Une phrase qui dit ce que l'add-on permet à l'assistant de faire.",
+  "version": "0.1.0",
+  "needs": [],
+  "platforms": [],
+  "settings": {
+    "exemple": { "default": "${DATA}/mon-addon", "description": "Un réglage que chaque profil peut changer." }
+  },
+  "mcp": {
+    "command": "node",
+    "args": ["./serveur.mjs", "${settings.exemple}"],
+    "modes": ["chat", "work"],
+    "approval": false,
+    "default": true,
+    "timeout": 60000
+  }
+}

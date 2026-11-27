@@ -1,0 +1,17 @@
+{
+  "label": "Documents",
+  "description": "Convertit PDF, Word, Excel, PowerPoint et pages web en Markdown.",
+  "version": "1.0.0",
+  "settings": {
+    "cacheDir": { "default": "${DATA}/cache/uv", "description": "Où uv garde ses téléchargements." }
+  },
+  "mcp": {
+    "command": "uvx",
+    "args": ["--python", "3.13", "markitdown-mcp@0.0.1a7"],
+    "env": { "UV_CACHE_DIR": "${settings.cacheDir}" },
+    "modes": ["chat", "work"],
+    "approval": false,
+    "default": true,
+    "timeout": 60000
+  }
+}

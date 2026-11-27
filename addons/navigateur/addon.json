@@ -1,0 +1,22 @@
+{
+  "label": "Navigateur",
+  "description": "Un navigateur piloté par Playwright, avec son propre profil (jamais celui de l'utilisateur).",
+  "version": "1.0.0",
+  "settings": {
+    "browser": { "default": "chrome", "description": "chrome, msedge, firefox…" },
+    "profileDir": { "default": "${DATA}/navigateur/profil", "description": "Profil du navigateur, séparé du tien." },
+    "outputDir": { "default": "${DATA}/navigateur/sorties", "description": "Captures et fichiers produits." },
+    "npmCache": { "default": "${DATA}/cache/npm" }
+  },
+  "mcp": {
+    "command": "npx",
+    "args": ["-y", "@playwright/mcp@0.0.83", "--browser", "${settings.browser}", "--user-data-dir", "${settings.profileDir}",
+      "--output-dir", "${settings.outputDir}", "--console-level", "warning"],
+    "env": { "npm_config_cache": "${settings.npmCache}" },
+    "modes": ["chat", "work"],
+    "approval": false,
+    "default": ["chat", "work"],
+    "dropArgs": { "browser_take_screenshot": ["filename"] },
+    "timeout": 60000
+  }
+}

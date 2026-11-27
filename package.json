@@ -1,0 +1,31 @@
+{
+  "name": "oppy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OPPY : discuter et travailler avec les modèles de son choix, dans une application personnelle autonome.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "node server.mjs",
+    "prestart": "node scripts/preflight.mjs",
+    "test": "node --test --test-timeout=60000 tests/*.test.mjs",
+    "check": "node scripts/check.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "dist": "node scripts/build-release.mjs",
+    "preflight": "node scripts/preflight.mjs",
+    "verify:dist": "node scripts/verify-release.mjs",
+    "check-module": "node scripts/check-module.mjs",
+    "test:hardening": "node --test tests/hardening.test.mjs",
+    "test:ui": "node tests/e2e-ui/journeys.mjs",
+    "test:premiers-pas": "node tests/e2e-ui/new-user.mjs",
+    "test:scroll": "node tests/e2e-ui/scroll-journeys.mjs",
+    "test:audit": "node tests/e2e-ui/audit.mjs",
+    "test:parcours": "node tests/e2e-ui/all.mjs",
+    "vitrine": "node tests/e2e-ui/vitrine.mjs",
+    "bench": "node tests/bench/run.mjs",
+    "choisir-modele": "node scripts/choisir-modele.mjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

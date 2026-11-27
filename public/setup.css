@@ -1,0 +1,86 @@
+/* Aide au démarrage (setup.js) et page de retour de la connexion OpenRouter (connexion.html).
+   Les couleurs viennent toutes des variables de :root (style.css), clair compris. */
+.setup-dialog { width: min(640px, calc(100vw - 32px)); }
+.setup-dialog .dialog-head h2 { font-family: var(--font); white-space: normal; }
+.setup-dialog .dialog-head h2::before { content: '## '; color: var(--text-faint); }
+.setup-body { overflow-y: auto; padding: 0 20px 20px; }
+.setup-body > .list-title:first-child { margin-top: 6px; }
+.setup-body .hint { margin: 6px 2px 10px; line-height: 1.5; }
+.setup-body .list + .list-title, .setup-body .list + .hint + .list-title { margin-top: 22px; }
+
+.setup-pick { cursor: pointer; }
+.setup-pick .main-text small { white-space: normal; line-height: 1.45; }
+.setup-go { flex: none; font-size: 12.5px; color: var(--text-faint); }
+@media (hover: hover) { .setup-pick:hover .setup-go { color: var(--accent); } }
+.setup-signin .main-text strong { color: var(--accent); }
+.setup-scan { min-height: 1.5em; }
+
+.setup-guide { padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); }
+.setup-guide p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.55; color: var(--text-muted); }
+.setup-guide p:last-child { margin-bottom: 0; }
+.setup-guide .hint { margin: 8px 0 0; }
+.setup-or { color: var(--text-faint); }
+.setup-link { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .setup-link:hover { color: var(--link-hover); } }
+.setup-cmd { margin: 0 0 8px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--code-bg); font-size: 13px; color: var(--text-strong); user-select: all; }
+.setup-cmd::before { content: '❯ '; color: var(--you); user-select: none; }
+
+.setup-form { margin-top: 4px; }
+.setup-field { display: block; margin-bottom: 12px; }
+.setup-field > span { display: block; margin-bottom: 6px; font-size: 12.5px; color: var(--text-faint); }
+.setup-field input { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--field); outline: none; font-size: 14px; }
+.setup-field input:focus { border-color: var(--you); }
+.setup-field input::placeholder { color: var(--text-faint); }
+.setup-note { margin: 0 2px 14px; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.setup-error { margin: 8px 2px 0; font-size: 13px; line-height: 1.5; color: var(--danger-text); }
+.setup-error::before { content: '! '; font-weight: 700; }
+.setup-wait { margin: 8px 2px 4px; font-size: 13.5px; color: var(--text-muted); }
+.setup-wait::before { content: '▸ '; color: var(--accent); }
+
+.setup-models { max-height: min(46dvh, 420px); overflow-y: auto; }
+.setup-body .search { margin-bottom: 8px; }
+.setup-model { cursor: pointer; padding: 9px 14px; }
+.setup-model .main-text strong { font-weight: 400; }
+.setup-model.selected { background: var(--accent-soft); }
+.setup-model.selected .main-text strong { font-weight: 700; color: var(--text-strong); }
+.setup-mark { flex: none; color: var(--text-faint); }
+.setup-model.selected .setup-mark { color: var(--accent); }
+.setup-tags { display: flex; flex: none; gap: 4px; }
+
+/* Premier démarrage, une question à la fois : la barre des étapes sous le titre. */
+.setup-steps { display: flex; gap: 4px; margin: 0; padding: 0 20px 14px; list-style: none; counter-reset: step; }
+.setup-steps[hidden] { display: none; }
+.setup-steps li { flex: 1; min-width: 0; padding-top: 7px; border-top: 2px solid var(--border); font-size: 11.5px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; counter-increment: step; }
+.setup-steps li::before { content: counter(step) ' '; }
+.setup-steps li.done { border-top-color: var(--accent); color: var(--text-muted); }
+.setup-steps li.current { border-top-color: var(--accent); color: var(--text-strong); font-weight: 700; }
+.setup-pick.selected { background: var(--accent-soft); }
+.setup-pick.selected .main-text strong { color: var(--text-strong); }
+.setup-recap .setup-go { color: var(--link); }
+.setup-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+.setup-chip { min-height: 36px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--field); font-size: 13.5px; color: var(--text-muted); cursor: pointer; }
+.setup-chip::before { content: '[ ] '; color: var(--text-faint); }
+.setup-chip.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--text-strong); }
+.setup-chip.selected::before { content: '[x] '; color: var(--accent); }
+@media (hover: hover) { .setup-chip:hover { border-color: var(--accent); } }
+.setup-guide + .setup-guide { margin-top: 10px; }
+.setup-cost { border-color: var(--accent); }
+.setup-body > .hint:last-of-type { margin-top: 10px; }
+
+/* Page de retour (connexion.html) */
+body.setup-return { display: grid; min-height: 100dvh; place-items: center; padding: 16px; background: var(--bg); }
+.setup-return-box { width: min(460px, 100%); padding: 22px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--panel); }
+.setup-return-box h1 { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+.setup-return-box h1::before { content: '## '; color: var(--text-faint); }
+.setup-return-box p { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: var(--text-muted); }
+.setup-return-box a.btn-primary { text-decoration: none; }
+
+@media (max-width: 720px) {
+  .setup-body { padding: 0 14px 16px; }
+  .setup-steps { padding: 0 14px 12px; }
+  .setup-steps li { font-size: 0; }
+  .setup-steps li::before { font-size: 11.5px; }
+  .setup-steps li.current { font-size: 11.5px; flex: 3; }
+  .setup-tags { display: none; }
+  .setup-go { display: none; }
+}

@@ -1,0 +1,20 @@
+{
+  "$comment": "Facultatif : au premier démarrage, OPPY propose lui-même une connexion et écrit oppy.config.json. Pour régler à la main, copier ce fichier en oppy.config.json et l'adapter. Tous les champs sont facultatifs ; les chemins relatifs partent de ce dossier.",
+  "port": 4318,
+  "assistant": {
+    "name": "OPPY",
+    "personaFile": null,
+    "lifeFile": null
+  },
+  "model": {
+    "url": "http://127.0.0.1:8080",
+    "apiKey": null,
+    "allowRemote": false
+  },
+  "memory": { "sqlite": null },
+  "search": { "searxng": null },
+  "privateFolders": [],
+  "instructions": [],
+  "skillDirs": [],
+  "commandDirs": []
+}

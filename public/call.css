@@ -1,0 +1,76 @@
+/* Bandeau d'appel (public/call.js) : en haut de la conversation, le fil reste dessous. Ligne 1 dans la couleur
+   d'accent ; une ligne personnalisée dans la couleur choisie (data-tone). Le seul mouvement est la trace de l'oscilloscope. */
+
+.call-bar { --call-tone: var(--accent); --call-on: var(--on-accent); --call-soft: var(--accent-soft);
+  flex: none; border-bottom: 1px solid var(--border); background: var(--panel); padding: 10px 16px; animation: call-in 150ms ease-out; }
+.call-bar[data-tone="rose"] { --call-tone: var(--rose); --call-on: var(--on-rose); --call-soft: var(--rose-soft); }
+.call-bar[data-tone="ok"] { --call-tone: var(--ok); --call-on: var(--bg); --call-soft: color-mix(in srgb, var(--ok) 12%, transparent); }
+.call-bar[data-tone="warn"] { --call-tone: var(--warn); --call-on: var(--bg); --call-soft: var(--warn-soft); }
+.call-bar[data-tone="info"] { --call-tone: var(--info-border); --call-on: var(--bg); --call-soft: color-mix(in srgb, var(--info-border) 12%, transparent); }
+@keyframes call-in { from { opacity: 0; } }
+.call-bar kbd { color: var(--text-faint); font: inherit; margin-left: 4px; }
+.call-bar svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.call-bar[data-stage="choose"] .call-live, .call-bar[data-stage="live"] .call-choose { display: none; }
+
+/* ── choisir la ligne */
+.call-choose { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.call-tag { background: var(--call-tone); color: var(--call-on); font-weight: 700; padding: 1px 8px; border-radius: var(--radius); }
+.call-lines { display: flex; gap: 6px; }
+.call-line { display: inline-flex; align-items: baseline; gap: 8px; padding: 5px 12px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); background: transparent; }
+.call-line-key { color: var(--text-faint); }
+.call-line-name { font-weight: 700; }
+.call-line[data-tone="rose"] .call-line-name { color: var(--rose); }
+.call-line[data-tone="ok"] .call-line-name { color: var(--ok); }
+.call-line[data-tone="warn"] .call-line-name { color: var(--warn); }
+.call-line[data-tone="info"] .call-line-name { color: var(--info-border); }
+.call-line[aria-checked="true"] { border-color: var(--call-tone); background: var(--call-soft); }
+.call-line[aria-checked="true"] .call-line-key { color: var(--call-tone); }
+.call-dial { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; background: var(--call-tone); color: var(--call-on); font-weight: 700; border-radius: var(--radius); }
+.call-dial kbd { color: inherit; opacity: 0.7; }
+.call-close { margin-left: auto; width: 30px; height: 30px; display: grid; place-items: center; color: var(--text-muted); border-radius: var(--radius); }
+.call-desc { flex-basis: 100%; margin: 0; color: var(--text-muted); font-size: 12.5px; }
+
+/* ── l'appel */
+.call-live { display: grid; grid-template-columns: minmax(150px, auto) 1fr auto auto auto; align-items: center; gap: 14px; }
+.call-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.call-who { font-weight: 700; color: var(--call-tone); }
+.call-where { color: var(--text-faint); font-size: 12px; }
+.call-state { color: var(--text-muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.call-state::before { content: '▸ '; }
+.call-bar[data-state="speaking"] .call-state { color: var(--call-tone); }
+.call-bar[data-state="listening"] .call-state { color: var(--you); }
+.call-bar[data-state="ringing"] .call-who { animation: call-ring 1.25s steps(2, jump-none) infinite; }
+@keyframes call-ring { 50% { opacity: 0.45; } }
+.call-scope { width: 100%; height: 52px; min-width: 0; }
+.call-timer { font-size: 22px; font-weight: 700; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.call-bar[data-state="ringing"] .call-timer { color: var(--text-faint); }
+.call-ctl, .call-hang { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); color: var(--text); background: transparent; white-space: nowrap; }
+.call-ctl.on { border-color: var(--call-tone); color: var(--call-tone); background: var(--call-soft); }
+.call-hang { border-color: var(--danger); color: var(--danger-text); background: var(--danger-soft); font-weight: 700; }
+.call-bar[data-state="ended"] .call-hang, .call-bar[data-state="ended"] .call-ctl { visibility: hidden; }
+
+/* Le bouton de la saisie : allumé pendant un appel. */
+.ring-btn.call svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.ring-btn.call.live { color: var(--danger-text); background: var(--danger-soft); }
+
+@media (hover: hover) {
+  .call-line:hover { border-color: var(--border-strong); }
+  .call-line[aria-checked="true"]:hover { border-color: var(--call-tone); }
+  .call-close:hover, .call-ctl:hover { color: var(--text-strong); }
+  .call-ctl.on:hover { color: var(--call-tone); }
+  .call-hang:hover { color: var(--danger-text-hover); }
+  .call-dial:hover { filter: brightness(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .call-bar, .call-bar[data-state="ringing"] .call-who { animation: none; }
+}
+
+@media (max-width: 720px) {
+  .call-bar { padding: 10px 16px; }
+  .call-bar kbd { display: none; }
+  .call-line, .call-dial, .call-close { min-height: 40px; }
+  .call-live { grid-template-columns: 1fr auto; grid-template-areas: 'id timer' 'scope scope' 'mute hang'; gap: 8px 10px; }
+  .call-id { grid-area: id; } .call-timer { grid-area: timer; } .call-scope { grid-area: scope; height: 40px; }
+  .call-ctl { grid-area: mute; } .call-hang { grid-area: hang; }
+  .call-ctl, .call-hang { justify-content: center; min-height: 44px; }
+}

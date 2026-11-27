@@ -1,0 +1,388 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "enabled_providers": [
+    "llamacpp"
+  ],
+  "model": "llamacpp/modele-a-27b-leger-64k",
+  "provider": {
+    "llamacpp": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Qwen local - llama.cpp",
+      "options": {
+        "baseURL": "http://127.0.0.1:8085/v1",
+        "timeout": false
+      },
+      "models": {
+        "modele-a-27b-leger-32k": {
+          "name": "Qwen 3.8 Q3 \u00b7 32k",
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "limit": {
+            "context": 32768,
+            "input": 32768,
+            "output": 8192
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "attachment": true
+        },
+        "modele-a-27b-leger-64k": {
+          "name": "Qwen 3.8 Q3 \u00b7 64k",
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "limit": {
+            "context": 65536,
+            "input": 65536,
+            "output": 16384
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "attachment": true
+        },
+        "modele-a-27b-leger-80k": {
+          "name": "Qwen 3.8 Q3 \u00b7 80k",
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "limit": {
+            "context": 81920,
+            "input": 81920,
+            "output": 16384
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "attachment": true
+        },
+        "modele-a-27b-leger-128k": {
+          "name": "Qwen 3.8 Q3 \u00b7 128k",
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "limit": {
+            "context": 131072,
+            "input": 131072,
+            "output": 16384
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "attachment": true
+        },
+        "modele-a-27b-compact-32k": {
+          "name": "Qwen 3.8 IQ3 \u00b7 32k",
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "limit": {
+            "context": 32768,
+            "input": 32768,
+            "output": 8192
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "attachment": true
+        },
+        "modele-a-27b-compact-64k": {
+          "name": "Qwen 3.8 IQ3 \u00b7 64k",
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "limit": {
+            "context": 65536,
+            "input": 65536,
+            "output": 16384
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "attachment": true
+        },
+        "modele-a-27b-compact-80k": {
+          "name": "Qwen 3.8 IQ3 \u00b7 80k",
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "limit": {
+            "context": 81920,
+            "input": 81920,
+            "output": 16384
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "attachment": true
+        },
+        "modele-a-27b-compact-128k": {
+          "name": "Qwen 3.8 IQ3 \u00b7 128k",
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "limit": {
+            "context": 131072,
+            "input": 131072,
+            "output": 16384
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "attachment": true
+        },
+        "modele-a-27b-32k": {
+          "name": "Qwen 3.8 Q4 \u00b7 32k \u00b7 lent",
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "limit": {
+            "context": 32768,
+            "input": 32768,
+            "output": 8192
+          },
+          "modalities": {
+            "output": [
+              "text"
+            ],
+            "input": [
+              "text"
+            ]
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          }
+        },
+        "modele-a-27b-64k": {
+          "name": "Qwen 3.8 Q4 \u00b7 64k \u00b7 lent",
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "limit": {
+            "context": 65536,
+            "input": 65536,
+            "output": 16384
+          },
+          "modalities": {
+            "output": [
+              "text"
+            ],
+            "input": [
+              "text"
+            ]
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          }
+        },
+        "modele-a-27b-80k": {
+          "name": "Qwen 3.8 Q4 \u00b7 80k \u00b7 lent",
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "limit": {
+            "context": 81920,
+            "input": 81920,
+            "output": 16384
+          },
+          "modalities": {
+            "output": [
+              "text"
+            ],
+            "input": [
+              "text"
+            ]
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          }
+        },
+        "modele-a-27b-128k": {
+          "name": "Qwen 3.8 Q4 \u00b7 128k \u00b7 lent",
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "limit": {
+            "context": 131072,
+            "input": 131072,
+            "output": 16384
+          },
+          "modalities": {
+            "output": [
+              "text"
+            ],
+            "input": [
+              "text"
+            ]
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          }
+        },
+        "modele-a-27b-leger-500k": {
+          "name": "Qwen 3.8 Q3 \u00b7 500k",
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "limit": {
+            "context": 512000,
+            "input": 512000,
+            "output": 16384
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "attachment": true
+        },
+        "modele-a-27b-compact-500k": {
+          "name": "Qwen 3.8 IQ3 \u00b7 500k",
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "limit": {
+            "context": 512000,
+            "input": 512000,
+            "output": 16384
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "attachment": true
+        },
+        "modele-a-27b-500k": {
+          "name": "Qwen 3.8 Q4 \u00b7 500k \u00b7 lent",
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "limit": {
+            "context": 512000,
+            "input": 512000,
+            "output": 16384
+          },
+          "modalities": {
+            "output": [
+              "text"
+            ],
+            "input": [
+              "text"
+            ]
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          }
+        }
+      }
+    }
+  },
+  "permission": {
+    "read": "allow",
+    "grep": "allow",
+    "glob": "allow",
+    "list": "allow",
+    "edit": "allow",
+    "write": "allow",
+    "patch": "allow",
+    "bash": "allow",
+    "task": "allow",
+    "todowrite": "allow",
+    "webfetch": "allow"
+  },
+  "compaction": {
+    "auto": true,
+    "prune": true,
+    "reserved": 10240,
+    "preserve_recent_tokens": 6000
+  }
+}

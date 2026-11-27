@@ -1,0 +1,290 @@
+/* La vue « Vie de … » (life.js), quatrième version du 15/11 : une page pratique.
+   À gauche la scène (en direct / historique), à droite « agir », ses missions et son humeur, toujours
+   visibles ; un tiroir par-dessus pour une mission ou un moment. Identité « atelier de nuit » (DESIGN.md) :
+   anthracite, ambre pour elle, cyan pour toi, traits d'un pixel ; pas de verre, pas d'étincelle.
+   Sur un écran d'ordinateur, la page tient dans la fenêtre et chaque colonne défile seule ;
+   sur téléphone, une seule colonne qui défile, le tiroir en plein écran. */
+#life-view .page { max-width: 1400px; }
+#life-view .hint { margin: 0; color: var(--text-faint); }
+#life-root { display: grid; gap: 14px; }
+
+/* ---- en-tête */
+.life-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.life-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; min-width: 0; flex: 1 1 320px; }
+.life-head h1 { margin: 0; font-size: 18px; font-weight: 700; color: var(--text-strong); white-space: nowrap; }
+.life-state { margin: 0; min-width: 0; color: var(--text-muted); font-size: 13.5px; overflow-wrap: anywhere; }
+.life-head-tools { display: flex; align-items: center; gap: 8px; }
+.life-modes, .life-range { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+.life-mode, .life-range-btn { padding: 6px 14px; border-radius: var(--radius); color: var(--text-muted); font-size: 13.5px; }
+.life-mode.on, .life-range-btn.on { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.life-step-btn { display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--radius); color: var(--text-muted); }
+.life-step-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.life-step-btn.prev svg { transform: scaleX(-1); }
+.life-step-btn:disabled { opacity: 0.35; cursor: default; }
+.life-gear { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); color: var(--text-muted); font-size: 13px; }
+.life-gear svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.life-gear.on { border-color: var(--accent); color: var(--accent); }
+@media (hover: hover) {
+  .life-mode:not(.on):hover, .life-range-btn:not(.on):hover, .life-step-btn:not(:disabled):hover, .life-gear:not(.on):hover { background: var(--hover); color: var(--text); }
+}
+.life-settings { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--panel); }
+.life-settings[hidden] { display: none; }
+.life-settings-field { display: grid; gap: 4px; flex: 0 1 280px; }
+.life-settings-msg { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--text-muted); }
+.life-settings-msg:empty { display: none; }
+.life-settings-msg.ok, .life-msg.ok { color: var(--ok); } .life-settings-msg.bad, .life-msg.bad { color: var(--danger-text); }
+
+/* ---- champs et petits textes communs */
+.life-input, .life-settings-field input { width: 100%; min-width: 0; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--field); color: var(--text); font: inherit; font-size: 14px; }
+textarea.life-input { resize: vertical; min-height: 58px; line-height: 1.45; }
+.life-input::placeholder { color: var(--text-faint); }
+.life-small { margin: 0; font-size: 12.5px; color: var(--text-faint); }
+.life-section-title, .life-card-title { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.02em; }
+.life-card-title { color: var(--accent); }
+.life-note { margin: 0; color: var(--text-faint); font-size: 13.5px; list-style: none; }
+.life-link { padding: 2px 0; color: var(--link); font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+@media (hover: hover) { .life-link:hover { color: var(--link-hover); } }
+.life-error { flex-basis: 100%; margin: 0; color: var(--danger-text); font-size: 13px; }
+.life-time { font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.life-tag { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.life-tag::before { content: '['; color: var(--text-faint); font-weight: 400; } .life-tag::after { content: ']'; color: var(--text-faint); font-weight: 400; }
+.life-tag.ok { color: var(--ok); } .life-tag.bad { color: var(--danger-text); } .life-tag.live { color: var(--accent); } .life-tag.wait { color: var(--warn); }
+.life-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-faint); flex: none; }
+.life-dot.live { background: var(--accent); animation: life-pulse 1.4s ease-in-out infinite; }
+@keyframes life-pulse { 50% { opacity: 0.35; } }
+.life-cursor::after { content: '▍'; color: var(--accent); animation: life-pulse 1s steps(2) infinite; }
+.life-pre { margin: 4px 0 0; padding: 8px 10px; max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 12px/1.45 var(--mono); background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); }
+.life-line { margin: 0; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.life-effect { color: var(--accent); font-size: 12.5px; }
+.life-delta { color: var(--accent); font-weight: 600; }
+#life-view details summary { cursor: pointer; font-size: 13.5px; color: var(--text-muted); padding: 4px 0; }
+#life-view details summary::marker { content: ''; }
+#life-view details summary::before { content: '[+] '; color: var(--text-faint); }
+#life-view details[open] > summary::before { content: '[−] '; }
+@media (hover: hover) { #life-view details summary:hover { color: var(--text); } }
+
+/* ---- accord de sécurité */
+.life-approvals[hidden] { display: none; }
+.life-approval-list { display: grid; gap: 8px; }
+.life-ask { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; padding: 18px 16px 14px;
+  border: 1px solid var(--danger); border-radius: var(--radius); background: var(--danger-soft); }
+.life-ask-kind { position: absolute; top: -9px; left: 10px; margin: 0; padding: 0 6px; background: var(--bg); color: var(--danger-text); font-size: 12px; font-weight: 700; line-height: 16px; }
+.life-ask-body { display: grid; gap: 6px; min-width: 0; }
+.life-ask-body p { margin: 0; overflow-wrap: anywhere; }
+.life-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#life-view .btn-danger { padding: 7px 14px; border-radius: var(--radius); border: 1px solid var(--danger); background: var(--danger); color: var(--on-accent); font-weight: 600; }
+
+/* ---- la page : la scène à gauche, la colonne d'action à droite */
+.life-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 16px; align-items: start; }
+.life-stage { min-width: 0; display: grid; }
+.life-pane { display: grid; gap: 14px; min-width: 0; align-content: start; }
+.life-pane[hidden] { display: none; }
+.life-side { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.life-card { display: grid; gap: 12px; min-width: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+
+/* ---- en direct : l'instant, en grand */
+.life-hero { display: grid; gap: 8px; padding: 18px 20px; border: 1px solid var(--accent-border-soft); border-radius: var(--radius); background: var(--panel); }
+.life-hero-kind { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 700; }
+.life-tag-word::before { content: '['; color: var(--text-faint); font-weight: 400; } .life-tag-word::after { content: ']'; color: var(--text-faint); font-weight: 400; }
+.life-hero-kind.live { color: var(--accent); } .life-hero-kind.wait { color: var(--warn); }
+.life-hero-kind.rest { color: var(--text-muted); } .life-hero-kind.bad { color: var(--danger-text); }
+.life-hero-title { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.3; color: var(--text-strong); overflow-wrap: anywhere; }
+.life-hero-detail { display: grid; gap: 3px; margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+.life-hero-detail[hidden], .life-hero-next[hidden] { display: none; }
+.life-speed { font-size: 12.5px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.life-hero-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.life-hero-next { margin: 0; font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }
+.life-hero-next::before { content: '▸ '; color: var(--accent); }
+.life-hero-today { margin: 0; font-size: 13px; color: var(--text-faint); }
+.life-hero-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.life-hero-links:empty { display: none; }
+
+.life-gen { padding: 2px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+.life-gen.live > summary { color: var(--accent); }
+.life-gen[open] { padding-bottom: 12px; }
+.life-gen-state { font-size: 12.5px; }
+.life-gen-body { display: grid; gap: 8px; max-height: 40vh; overflow-y: auto; margin-top: 6px; }
+.life-thinking { color: var(--text-faint); font-style: italic; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.life-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.life-tool { flex: none; color: var(--accent); font-size: 12px; font-weight: 600; }
+
+/* ---- un geste ou un moment : une ligne lisible, qui s'ouvre */
+.life-stream, .life-period-feed { display: grid; gap: 8px; min-height: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+.life-stream-list, .life-feed { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.life-g-entry { min-width: 0; }
+.life-g { display: grid; grid-template-columns: 5.5ch 11ch minmax(0, 1fr) auto; gap: 10px; align-items: baseline; width: 100%; padding: 6px 8px;
+  border-radius: var(--radius); text-align: left; color: var(--text); font-size: 14px; line-height: 1.45; }
+.life-feed .life-g { grid-template-columns: auto 11ch minmax(0, 1fr); }
+@media (hover: hover) { .life-g:hover { background: var(--hover); } }
+.life-g.open { background: var(--selected); }
+.life-g-label { font-size: 12.5px; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.life-g-label.k-you, .life-g.g-toi .life-g-label { color: var(--you); }
+.life-g-label.k-work, .life-g.g-mission .life-g-label { color: var(--copper); }
+.life-g-label.g-experience { color: var(--slate); } .life-g-label.g-reve { color: var(--clay); } .life-g-label.g-pensee { color: var(--sand); }
+.life-g.g-pensee .life-g-label { color: var(--sand); }
+.life-g.g-pensee .life-g-text { color: var(--text-muted); font-style: italic; }
+.life-g.g-attente .life-g-label, .life-g.g-attente .life-g-text { color: var(--text-faint); }
+.life-g.ok .life-g-label { color: var(--ok); } .life-g.bad .life-g-label { color: var(--danger-text); }
+.life-g-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.life-g.open .life-g-text { white-space: normal; }
+.life-g-go { font-size: 12px; color: var(--link); white-space: nowrap; }
+.life-g-more { display: grid; gap: 6px; padding: 4px 8px 10px calc(5.5ch + 18px); }
+.life-g-more p { margin: 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+/* Un geste neuf s'allume puis s'éteint : on voit qu'elle bouge, sans clignoter. */
+.life-g.fresh { animation: life-fresh 1.6s ease-out; }
+@keyframes life-fresh { from { background: var(--accent-soft); } to { background: transparent; } }
+.life-stream .life-note { padding: 4px 8px; }
+
+/* ---- agir */
+.life-act { border-color: var(--accent-border-soft); }
+.life-act-block { display: grid; gap: 6px; }
+.life-act-form { display: grid; gap: 6px; }
+.life-act-main { justify-self: start; }
+.life-act-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.life-act-row .life-input { flex: 1 1 140px; width: auto; }
+.life-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.life-chip { padding: 5px 11px; border: 1px solid var(--border-strong); border-radius: var(--radius-full); color: var(--text); font-size: 13px; background: var(--raised); }
+.life-chip[data-kind=''] { border-color: var(--accent); color: var(--accent); }
+.life-chip:disabled { opacity: 0.4; cursor: not-allowed; }
+@media (hover: hover) { .life-chip:not(:disabled):hover { border-color: var(--accent); background: var(--accent-soft); } }
+.life-chips-why:empty, .life-free-why:empty { display: none; }
+.life-act-free { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; }
+.life-free.on { border-color: var(--accent); color: var(--accent); }
+.life-free-why { font-size: 12.5px; }
+.life-msg { margin: 0; font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
+.life-msg:empty { display: none; }
+
+/* ---- ses missions */
+.life-m-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.life-m { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; width: 100%; padding: 6px 8px; border-radius: var(--radius); text-align: left; color: var(--text); font-size: 13.5px; }
+@media (hover: hover) { .life-m:hover { background: var(--hover); } }
+.life-m-text { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.4; }
+.life-m-meta { grid-column: 2; font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.life-goals { display: grid; gap: 6px; }
+.life-goal { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0; font-size: 13.5px; overflow-wrap: anywhere; }
+.life-goal-remove { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--radius); color: var(--text-faint); }
+.life-goal-remove svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+@media (hover: hover) { .life-goal-remove:hover { background: var(--hover); color: var(--text); } }
+
+/* ---- son humeur */
+.life-mood { margin: 0; font-size: 19px; font-weight: 700; color: var(--accent); overflow-wrap: anywhere; }
+.life-why { margin: -8px 0 0; color: var(--text-muted); font-size: 13px; overflow-wrap: anywhere; }
+.life-why:empty { display: none; }
+.life-meters { display: grid; gap: 7px; }
+.life-meter-row { display: grid; grid-template-columns: 78px minmax(0, 1fr) 26px; gap: 10px; align-items: center; font-size: 12.5px; color: var(--text-muted); }
+.life-meter { position: relative; height: 10px; border: 1px solid var(--border-strong); }
+.life-meter i { position: absolute; inset: 1px auto 1px 1px; max-width: calc(100% - 2px); background: repeating-linear-gradient(90deg, var(--accent) 0 5px, transparent 5px 7px); }
+.life-meter b { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--text-strong); }
+.life-meter-value { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+
+/* ---- historique */
+.life-history-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.life-period-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--text-strong); }
+.life-year { display: grid; gap: 8px; padding: 14px 16px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+.life-grid-scroll { display: grid; gap: 4px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 2px; scrollbar-width: thin; }
+.life-months, .life-cal { display: grid; grid-template-columns: repeat(54, minmax(8px, 12px)); gap: 3px; min-width: 600px; }
+.life-months { font-size: 11px; color: var(--text-faint); height: 14px; }
+.life-months span { white-space: nowrap; }
+.life-cal { grid-template-rows: repeat(7, auto); grid-auto-flow: column; }
+.life-day { position: relative; aspect-ratio: 1; min-height: 10px; padding: 0; border: 1px solid transparent; border-radius: 2px; background: var(--raised); cursor: pointer; }
+.life-day.pad { visibility: hidden; cursor: default; }
+.life-day.l1 { background: var(--heat-1); } .life-day.l2 { background: var(--heat-2); } .life-day.l3 { background: var(--heat-3); } .life-day.l4 { background: var(--accent); }
+.life-day.talk::after { content: ''; position: absolute; right: 1px; bottom: 1px; width: 3px; height: 3px; background: var(--you); }
+.life-day.in { border-color: var(--text-muted); } .life-day.today { border-color: var(--text-strong); }
+@media (hover: hover) { .life-day:not(.pad):hover { border-color: var(--text-strong); } }
+.life-cal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; font-size: 12px; color: var(--text-faint); }
+.life-cal-caption { margin: 0; color: var(--text-muted); overflow-wrap: anywhere; }
+.life-cal-key { display: inline-flex; align-items: center; gap: 3px; margin: 0; }
+.life-cal-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--raised); }
+.life-cal-key i.l1 { background: var(--heat-1); } .life-cal-key i.l2 { background: var(--heat-2); } .life-cal-key i.l3 { background: var(--heat-3); } .life-cal-key i.l4 { background: var(--accent); }
+.life-cal-key i.talk-key { width: 4px; height: 4px; margin: 0 2px 0 6px; border-radius: 0; background: var(--you); }
+.life-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 14px 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+.life-col { display: grid; gap: 10px; align-content: start; min-width: 0; padding: 0 16px; }
+.life-col + .life-col { border-left: 1px solid var(--border); }
+.life-col-body { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.life-counts { display: grid; gap: 4px; }
+.life-row { display: grid; grid-template-columns: 4.5ch minmax(0, 1fr); gap: 10px; align-items: baseline; margin: 0; }
+.life-row-value { text-align: right; font-size: 16px; font-weight: 700; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.life-row-label { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.life-sub { display: grid; gap: 5px; }
+.life-feed-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.life-filters { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+.life-filter { padding: 4px 8px; border-radius: var(--radius); color: var(--text-muted); font-size: 13px; }
+.life-filter.on { color: var(--accent); font-weight: 700; background: var(--accent-soft); }
+@media (hover: hover) { .life-filter:not(.on):hover { background: var(--hover); color: var(--text); } }
+
+/* ---- le tiroir */
+.life-drawer { position: fixed; z-index: 60; top: 12px; right: 12px; bottom: 12px; width: min(560px, calc(100vw - 24px)); display: flex; flex-direction: column;
+  border: 1px solid var(--accent-border-soft); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); }
+.life-drawer[hidden] { display: none; }
+.life-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.life-drawer-title { margin: 0; font-size: 14px; font-weight: 700; color: var(--accent); }
+.life-drawer-close { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius); color: var(--text-muted); }
+.life-drawer-close svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+@media (hover: hover) { .life-drawer-close:hover { background: var(--hover); color: var(--text); } }
+.life-drawer-body { display: grid; gap: 12px; align-content: start; padding: 14px 16px 18px; overflow-y: auto; overscroll-behavior: contain; flex: 1 1 auto; }
+.life-detail-text { margin: 0; font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-strong); }
+.life-mission { display: grid; gap: 10px; }
+.life-report { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--radius); background: var(--raised); }
+.life-doing { margin: 0; padding: 6px 10px; border-radius: var(--radius); background: var(--raised); overflow-wrap: anywhere; }
+.life-trace { display: grid; gap: 2px; margin-top: 6px; }
+.life-step { display: grid; gap: 2px; padding: 5px 8px; border-radius: var(--radius); min-width: 0; }
+.life-step.bad { background: var(--danger-soft); }
+.life-step-head { display: flex; gap: 8px; align-items: baseline; min-width: 0; font-size: 13px; }
+.life-detail { min-width: 0; overflow-wrap: anywhere; }
+.life-files { display: grid; gap: 2px; margin-top: 6px; }
+.life-file { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: var(--radius); text-align: left; color: var(--text); font-size: 13px; }
+.life-file.chosen { background: var(--selected); }
+@media (hover: hover) { .life-file:hover { background: var(--hover); } }
+.life-viewer img { max-width: 100%; border-radius: var(--radius); }
+.life-notes { margin: 6px 0 0; padding-left: 0; list-style: none; font-size: 13.5px; }
+.life-notes li::before { content: '- '; color: var(--text-faint); }
+.life-badge { background: var(--danger); color: var(--on-accent); }
+@media (prefers-reduced-motion: reduce) { .life-dot.live, .life-cursor::after, .life-g.fresh { animation: none; } }
+
+/* ---- ordinateur : la page tient dans la fenêtre, chaque colonne défile seule */
+@media (min-width: 981px) and (min-height: 700px) {
+  #life-view { overflow: hidden; }
+  #life-view .page { height: 100%; padding-bottom: 16px; }
+  #life-root { height: 100%; display: flex; flex-direction: column; }
+  #life-root > * { flex: none; }
+  #life-root > .life-settings[hidden], #life-root > .life-approvals[hidden] { display: none; }
+  #life-root > .life-main { flex: 1 1 0; min-height: 0; align-items: stretch; }
+  .life-stage, .life-side { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 4px; }
+  .life-pane-live { height: 100%; grid-template-rows: auto auto minmax(0, 1fr); }
+  .life-stream { overflow: hidden; grid-template-rows: auto minmax(0, 1fr); }
+  .life-stream-list { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; align-content: start; min-height: 120px; }
+}
+
+/* ---- fenêtre étroite et téléphone : une colonne ; agir juste après l'instant */
+@media (max-width: 980px) {
+  .life-main { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  /* En direct, l'ordre utile : l'instant, de quoi agir, puis les gestes, ses missions, son humeur. */
+  .life-stage, .life-side, .life-pane-live:not([hidden]) { display: contents; }
+  .life-hero { order: 1; } .life-act { order: 2; } .life-gen { order: 3; } .life-stream { order: 4; }
+  .life-pane-history { order: 1; } .life-missions { order: 5; } .life-today { order: 6; }
+  .life-stream-list { max-height: 60vh; overflow-y: auto; overscroll-behavior: contain; }
+  .life-cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .life-col + .life-col { border-left: 0; border-top: 1px solid var(--border); padding-top: 14px; }
+}
+@media (max-width: 720px) {
+  #life-root { gap: 12px; }
+  .life-head-tools { flex: 1 1 100%; }
+  .life-modes { flex: 1; } .life-mode { flex: 1; min-height: 40px; }
+  .life-gear { min-height: 40px; }
+  .life-range { flex: 1 1 100%; justify-content: space-between; }
+  .life-range-btn { flex: 1; min-height: 40px; } .life-step-btn { width: 40px; height: 40px; }
+  .life-hero { padding: 14px; } .life-hero-title { font-size: 18px; }
+  .life-card, .life-stream, .life-period-feed, .life-year { padding: 12px; }
+  .life-g, .life-feed .life-g { grid-template-columns: 5.5ch minmax(0, 1fr) auto; padding: 8px 6px; }
+  .life-g .life-g-text { grid-column: 1 / -1; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .life-g.open .life-g-text { display: block; }
+  .life-g-more { padding-left: 6px; }
+  .life-chip, .life-filter { min-height: 38px; }
+  .life-input, .life-settings-field input { font-size: 16px; }
+  .life-act-main, .life-act-row .btn-secondary, .life-free { min-height: 40px; }
+  .life-cal-key { display: none; }
+  .life-drawer { inset: 0; width: 100%; border-radius: 0; border: 0; }
+  .life-ask { grid-template-columns: minmax(0, 1fr); }
+}

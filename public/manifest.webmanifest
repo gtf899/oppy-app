@@ -1,0 +1,14 @@
+{
+  "name": "OPPY",
+  "short_name": "OPPY",
+  "description": "Parler et travailler avec ton IA locale, sur tes propres projets.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0f0e",
+  "theme_color": "#0d0f0e",
+  "lang": "fr",
+  "icons": [
+    { "src": "/icon-256.png", "sizes": "256x256", "type": "image/png", "purpose": "any" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

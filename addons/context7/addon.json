@@ -1,0 +1,17 @@
+{
+  "label": "Context7",
+  "description": "Documentation à jour des bibliothèques de code.",
+  "version": "1.0.0",
+  "settings": {
+    "npmCache": { "default": "${DATA}/cache/npm", "description": "Cache npm de cet outil." }
+  },
+  "mcp": {
+    "command": "npx",
+    "args": ["-y", "@upstash/context7-mcp@4.1.1"],
+    "env": { "npm_config_cache": "${settings.npmCache}" },
+    "modes": ["work"],
+    "approval": false,
+    "default": true,
+    "timeout": 60000
+  }
+}

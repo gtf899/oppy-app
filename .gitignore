@@ -1,0 +1,11 @@
+data/
+workspace/
+output/
+.env
+*.log
+oppy.config.json
+atelier.config.json
+noeud.config.json
+dist/
+.env.*
+!.env.example
